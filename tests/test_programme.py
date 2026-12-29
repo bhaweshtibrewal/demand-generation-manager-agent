@@ -1,0 +1,150 @@
+import datetime as dt
+import importlib.util
+import pathlib
+
+P = pathlib.Path(__file__).resolve().parents[1] / "skills/demand-generation-manager-agent/scripts/programme.py"
+spec = importlib.util.spec_from_file_location("programme", P)
+pg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pg)
+
+PARAMS = {
+    "stages": ["viewed", "submitted", "quoted", "cancelled"],
+    "late_stages": ["quoted"],
+    "active_cutoff_days": 40,
+    "interested_stale_days": 6,
+    "stuck_days": 9,
+    "read_no_reply_min": 2,
+    "future_need_days": 19,
+    "future_nudge_template": "nudge-a",
+    "never_reached_days": 27,
+    "quiet_days": 50,
+    "internal_domains": ["example.org"],
+    "credit_window_days": 12,
+}
+
+
+def person(pid, email=None, basis="consent"):
+    return {"person_id": pid, "email": email or pid + "@example.com", "audience": "small", "lawful_basis": basis}
+
+
+def ev(pid, event, date):
+    return {"person_id": pid, "event": event, "date": date}
+
+
+def send(pid, date, template="t1", status="read", channel="email"):
+    return {"person_id": pid, "date": date, "template": template, "status": status, "channel": channel}
+
+
+def rep(pid, date, cls):
+    return {"person_id": pid, "date": date, "class": cls}
+
+
+def lists(people, events=(), sends=(), replies=(), supp=(), today="2027-03-31"):
+    return pg.build_lists(list(people), list(events), list(sends), list(replies),
+                          [{"value": v} for v in supp], PARAMS, dt.date.fromisoformat(today))
+
+
+def test_head_is_decided_on_send_date_not_today():
+    rows = pg.segment([ev("a", "submitted", "2027-02-10"), ev("a", "purchased", "2027-03-01")],
+                      [send("a", "2027-02-01"), send("a", "2027-02-15"), send("a", "2027-03-05")], PARAMS)
+    assert [r["head"] for r in rows] == ["cold", "funnel", "existing"]
+    assert rows[1]["detail"] == "submitted" and rows[2]["detail"] == "active"
+
+
+def test_missing_parameter_stops_the_run():
+    try:
+        pg.segment([], [], {"stages": []})
+    except pg.ParamError as exc:
+        assert "active_cutoff_days" in str(exc)
+    else:
+        raise AssertionError("expected ParamError")
+
+
+def test_suppressed_person_never_appears_on_any_list():
+    people = [person("a"), person("b", "b" + "@" + "blocked.example.net")]
+    events = [ev("a", "quoted", "2027-03-01"), ev("b", "quoted", "2027-03-01")]
+    out, counts = lists(people, events, supp=["a", "@blocked.example.net"])
+    assert counts["suppressed"] == 2
+    assert all(not rows for rows in out.values())
+
+
+def test_stop_reply_joins_suppression():
+    out, counts = lists([person("a")], [ev("a", "quoted", "2027-03-01")], replies=[rep("a", "2027-03-02", "stop")])
+    assert counts["suppressed"] == 1 and not out["stuck_late_stage"]
+
+
+def test_no_lawful_basis_goes_to_needs_basis_only():
+    out, _ = lists([person("a", basis="")], [ev("a", "quoted", "2027-03-01")])
+    assert [p["person_id"] for p in out["needs_basis"]] == ["a"] and not out["stuck_late_stage"]
+
+
+def test_internal_addresses_are_left_out():
+    _, counts = lists([person("a", "a" + "@" + "example.org")])
+    assert counts["internal"] == 1
+
+
+def test_not_interested_hold_excludes_from_other_lists():
+    out, _ = lists([person("a")], [ev("a", "quoted", "2027-03-01")],
+                   replies=[rep("a", "2027-03-05", "not_interested")])
+    assert out["not_interested_hold"] and not out["stuck_late_stage"]
+
+
+def test_stuck_and_never_messaged():
+    out, _ = lists([person("a")], [ev("a", "quoted", "2027-03-10")])
+    assert out["stuck_late_stage"] and out["open_never_messaged"]
+
+
+def test_future_need_keep_rule():
+    people = [person("j"), person("n"), person("b")]
+    events = [ev("j", "viewed", "2027-01-05"), ev("b", "viewed", "2027-01-05"), ev("b", "purchased", "2027-02-20")]
+    replies = [rep(p, "2027-02-01", "future_need") for p in ("j", "n", "b")]
+    out, _ = lists(people, events, replies=replies)
+    assert [p["person_id"] for p in out["future_need_nudge"]] == ["j"]
+
+
+def test_future_need_nudged_once_only():
+    out, _ = lists([person("j")], [ev("j", "viewed", "2027-01-05")],
+                   sends=[send("j", "2027-03-01", template="nudge-a")],
+                   replies=[rep("j", "2027-02-01", "future_need")])
+    assert not out["future_need_nudge"]
+
+
+def test_credit_window_first_message_one_outcome():
+    events = [ev("a", "submitted", "2027-01-01"), ev("a", "purchased", "2027-01-20"),
+              ev("a", "purchased", "2027-01-21")]
+    sends = [send("a", "2027-01-05", "t1"), send("a", "2027-01-10", "t2"), send("a", "2027-01-15", "t3")]
+    rows, organic = pg.credit(events, sends, PARAMS)
+    funnel = [r for r in rows if r["head"] == "funnel"]
+    assert len(funnel) == 1 and funnel[0]["credited_message_no"] == 2 and funnel[0]["credited_template"] == "t2"
+    assert organic == 0
+
+
+def test_same_day_outcome_not_credited_to_date_only_send():
+    rows, _ = pg.credit([ev("a", "purchased", "2027-01-05")], [send("a", "2027-01-05")], PARAMS)
+    assert rows[0]["credited_message_no"] == ""
+
+
+def test_outcome_outside_window_not_credited():
+    rows, _ = pg.credit([ev("a", "viewed", "2027-01-01"), ev("a", "purchased", "2027-02-20")],
+                        [send("a", "2027-01-03")], PARAMS)
+    assert rows[0]["credited_message_no"] == ""
+
+
+def test_one_purchase_credited_once_across_journeys():
+    events = [ev("a", "viewed", "2027-01-01"), ev("a", "submitted", "2027-01-04"), ev("a", "purchased", "2027-01-08")]
+    sends = [send("a", "2027-01-02", "v1"), send("a", "2027-01-05", "s1")]
+    rows, _ = pg.credit(events, sends, PARAMS)
+    won = [r for r in rows if r["credited_message_no"] != ""]
+    assert len(won) == 1 and won[0]["credited_template"] == "v1"
+
+
+def test_credited_purchase_is_not_also_organic():
+    events = [ev("a", "viewed", "2027-01-01"), ev("a", "purchased", "2027-01-08")]
+    sends = [send("a", "2027-01-02", "v1"), send("a", "2027-01-10", "e1")]
+    rows, organic = pg.credit(events, sends, PARAMS)
+    assert organic == 0 and sum(r["credited_message_no"] != "" for r in rows) == 1
+
+
+def test_outcome_before_first_send_is_organic():
+    rows, organic = pg.credit([ev("a", "purchased", "2027-01-01")], [send("a", "2027-01-05")], PARAMS)
+    assert organic == 1 and rows[0]["credited_message_no"] == ""

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Demand Generation Manager Agent"
+abstract: "Demand Generation Manager Agent is a free, open-source AI agent skill. It runs lead programmes for cold, in-funnel and existing-customer audiences."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/demand-generation-manager-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI demand generation manager for lead programmes"
+  - "lead nurturing programme"
+  - "in-funnel recovery"
+  - "existing customer campaigns"
+  - "lead list rebuild"
+  - "campaign attribution"
+  - "B2B demand gen plan"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"

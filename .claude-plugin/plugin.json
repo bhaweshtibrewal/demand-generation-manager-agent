@@ -1,0 +1,12 @@
+{
+  "name": "demand-generation-manager-agent",
+  "description": "Runs lead programmes for cold, in-funnel and existing-customer audiences. Use it to place each person in one programme by their state at send time, rebuild the next lists on every run, credit outcomes inside a window you set, test templates month on month and write the weekly programme readout, with consent and a suppression list checked first.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/demand-generation-manager-agent",
+  "repository": "https://github.com/bhaweshtibrewal/demand-generation-manager-agent",
+  "license": "Apache-2.0",
+  "keywords": ["marketing", "agent skill", "xtarvrse"]
+}

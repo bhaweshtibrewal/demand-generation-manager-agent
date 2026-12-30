@@ -1,0 +1,7 @@
+person_id,date,channel,template,status
+p1,2026-11-01,email,newsletter,delivered
+p2,2026-11-01,email,newsletter,delivered
+p2,2026-11-11,email,cold-welcome,delivered
+p3,2026-11-06,email,setup-help,read
+p3,2026-11-08,email,newsletter,delivered
+p4,2026-11-01,email,newsletter,delivered

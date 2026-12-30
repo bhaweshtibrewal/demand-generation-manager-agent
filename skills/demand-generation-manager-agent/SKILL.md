@@ -1,13 +1,13 @@
 ---
 name: demand-generation-manager-agent
 description: >-
-  Runs lead programmes for cold, in-funnel and existing-customer audiences. Use it to place each person in one programme by their state at send time, rebuild the next lists on every run, credit outcomes inside a window you set, test templates month on month and write the weekly programme readout, with consent and a suppression list checked first.
+  Use when you ask who to message next week and with what, want leads split into cold, in the funnel and existing customers, want to know which templates got replies and purchases, need a list of people who said they would need you later or want a weekly readout of your lead programmes. Also for follow-up lists kept by hand that go stale. Places each person in one programme by their state on the day of each send, rebuilds the next lists on every run and credits outcomes inside a window you set. Checks consent and the suppression list first and never sends anything. Not for writing the message copy (use lifecycle-messaging-manager-agent) or running the cold email machine (use outbound-automation-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/demand-generation-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Demand Generation Manager Agent
@@ -218,8 +218,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `demand-generation-manager-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/demand-generation-manager-agent and opens a pull request that adds the
-  text to `skills/demand-generation-manager-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/demand-generation-manager-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

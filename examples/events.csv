@@ -1,0 +1,6 @@
+person_id,event,date
+p1,trial-started,2026-11-02
+p2,purchased,2026-11-10
+p3,trial-started,2026-11-03
+p3,setup-done,2026-11-05
+p3,purchased,2026-11-12

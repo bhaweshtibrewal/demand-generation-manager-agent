@@ -48,7 +48,7 @@ not_interested_hold: 17
 needs_basis: 138
 ```
 
-The 47 "open, never messaged" show that the "setup-done" stage had no cadence at all.
+All 47 "open, never messaged" people are in the "setup-done" stage. It had no cadence at all.
 
 ## Step 5. Credit
 

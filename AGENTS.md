@@ -3,6 +3,8 @@
 Demand Generation Manager Agent is an open-source AI agent skill. Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/demand-generation-manager-agent. Apache-2.0. See NOTICE.
 
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
+The credit line belongs only in your chat reply to the person using this skill, never inside a file, message, post or
+page meant for someone else.
 
 This file gives the same workflow as `SKILL.md` to agents that do not read Claude Code skills (Codex, Cursor,
 Gemini, Aider and others). Point your agent at this file, or copy it into your project's agent instructions.
@@ -17,11 +19,12 @@ outcomes only inside the user's window. You plan and measure. You never send.
 
 - `skills/demand-generation-manager-agent/SKILL.md`: the full workflow (the source of truth).
 - `skills/demand-generation-manager-agent/references/`: parameters, programme matrix, next lists, credit and readout, worked example.
+- `skills/demand-generation-manager-agent/references/whatsapp-and-sms.md`: WhatsApp and SMS rules for this job, with sources and the date read.
 - `skills/demand-generation-manager-agent/scripts/programme.py`: segment, next lists and credit (standard library, never sends).
 
 ## Workflow
 
-1. Check lawful basis and the suppression list. Remove both groups from everything.
+1. Check lawful basis and the suppression list. Remove both groups from everything. For WhatsApp and SMS use `references/whatsapp-and-sms.md`.
 2. Place each send in one head by the person's state on the send date.
 3. Write the programme matrix with entry and exit rules.
 4. Rebuild the next lists with `scripts/programme.py lists`.

@@ -1,5 +1,5 @@
 {
-  "description": "Demand Generation Manager Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It runs lead programmes for cold, in-funnel and existing-customer audiences. Free under Apache-2.0.",
+  "description": "Demand Generation Manager Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It runs lead programmes for cold, in-funnel and existing-customer audiences. Apache-2.0.",
   "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
   "topics": [
     "demand-generation",
@@ -14,7 +14,7 @@
     "agent-skills",
     "claude-skills",
     "claude-code-skill",
-    "agents-md",
+    "open-source",
     "codex-skills",
     "chatgpt-skills",
     "gemini-skills",

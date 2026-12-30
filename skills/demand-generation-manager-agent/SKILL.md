@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/demand-generation-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Demand Generation Manager Agent
@@ -125,13 +125,16 @@ Run this before the first task in a project. On every later run, read the files 
 4. **Rebuild the next lists.** Run `scripts/programme.py lists` on every refresh. Never keep these lists by hand. The
    lists are defined in `references/next-lists.md`: stalled interest, late-stage stalls, open journeys
    with no message, silent readers, all-failed contacts, quiet new customers, the single future-need
-   nudge, unreachable contacts and the not-interested hold.
+   nudge, unreachable contacts and the not-interested hold. The run stops when the suppression list is empty or cannot be
+   read in full. If nobody has opted out yet, the list holds one line, `@nobody.invalid`. Read the notes it prints: they
+   name every event, entry or file that was not used.
 5. **Apply the nurture keep rule.** Someone who flagged a later need is kept for nurture only while a journey
    exists for them. If they buy on the signal date or later, remove them: the need is already met.
 6. **Credit outcomes.** Run `scripts/programme.py credit`. Only outcomes that land inside the credit window after a
    send are counted, and each journey earns at most one. The earliest qualifying message before the outcome gets
    the credit. When a send
    has a date but no time, treat it as sent at the end of that day, so a same-day outcome does not get counted for it.
+   The run says how many such outcomes there were: with times in both files they can be credited.
 7. **Count readers, not sends.** Below the top summary, rates are built on readers and repliers only. Delivered
    but unopened counts are shown next to each rate, never mixed in. Internal and test recipients are left out. Print every known data
    gap on the report.
@@ -234,7 +237,9 @@ paths or secrets.
 - `references/readout-and-testing.md`: credit rules, the template table and the weekly readout.
 - `references/worked-example.md`: an invented company from data to readout.
 - `references/whatsapp-and-sms.md`: who is eligible per channel, stop words and planning a send.
-- `scripts/programme.py`: `segment`, `lists` and `credit` (standard library, no network, never sends).
+- `scripts/programme.py`: `segment`, `lists` and `credit` (standard library, no network, never sends). It does not see
+  opt-outs that never reached the suppression list or the replies file, the same person under another address or
+  subdomains of a listed domain.
 
 Keep this file under 500 lines. Put long detail in `references/` next to it and load it only when a step needs it.
 

@@ -9,7 +9,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills" / "demand-generation-manager-agent" / "scripts"
 CASES = {
-    "programme.py": (lambda tmp: ['credit', '--params', _write(tmp, 'p.json', '{"stages": ["viewed", "submitted", "quoted", "cancelled"], "late_stages": ["quoted"], "active_cutoff_days": 40, "interested_stale_days": 6, "stuck_days": 9, "read_no_reply_min": 2, "future_need_days": 19, "future_nudge_template": "nudge-a", "never_reached_days": 27, "quiet_days": 50, "internal_domains": ["example.org"], "credit_window_days": 12}')], (0, 1), "params_file", "--params", "p.json", []),
+    "programme.py": (lambda tmp: ['credit', '--events', _write(tmp, 'e.csv', 'person_id,event,date\nP-1,viewed,2027-01-01\n'), '--sends', _write(tmp, 's.csv', 'person_id,date,template\nP-1,2027-01-02,t1\n'), '--params', _write(tmp, 'p.json', '{"stages": ["viewed", "submitted", "quoted", "cancelled"], "late_stages": ["quoted"], "active_cutoff_days": 40, "interested_stale_days": 6, "stuck_days": 9, "read_no_reply_min": 2, "future_need_days": 19, "future_nudge_template": "nudge-a", "never_reached_days": 27, "quiet_days": 50, "internal_domains": ["example.org"], "credit_window_days": 12}')], (0, 1), "params_file", "--params", "p.json", []),
 }
 END_TO_END = ['programme.py']
 

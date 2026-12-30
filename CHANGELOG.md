@@ -2,6 +2,16 @@
 
 All notable changes to Demand Generation Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: people who opted out were put on the message lists when the suppression list was saved by Excel (UTF-8 with a mark or UTF-16), had a column called `email` or had no header line. A list that is empty or cannot be read in full stops the run now. If nobody has opted out yet, put one line in it: `@nobody.invalid`.
+- Fixed: a reply marked "STOP" in capitals did not suppress the person. A stop now also covers the same email under another person_id.
+- Fixed: "Failed" with a capital was not counted as failed and a stage written as "Quoted" was lost. Words are read in any case. An unknown reply class or status stops the run and is named, an unknown event is named in a note.
+- Fixed: a lawful basis of "none" or "unknown" counted as a basis.
+- Fixed: purchases on the day of a send, with no time in the file, were left out of the credit without a word. The run says how many there were. They are still not credited, because nobody can say which came first.
+- Fixed: a date that cannot be read, a missing column or a shifted row ended in a crash or a wrong list. Each is one line now, with the file and the row.
+- The run says how many rows it read, which files were not given, which suppression entries match nobody and when no event has the name of the outcome. `--out` never overwrites an input file.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

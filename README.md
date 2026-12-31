@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/demand-generation-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/demand-generation-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,21 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Demand Generation Manager Agent** is a free, open-source AI agent skill. It runs lead programmes for cold, in-funnel and existing-customer audiences. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Forty leads in a sheet. Who do you write to today?** One table is enough, with your own column names. You get at most ten names, each
+with the reason and a message to fill:
+
+```text
+$ python3 scripts/today.py scripts/sample-leads.csv --today 2026-12-31
+WRITE TO THESE 7 TODAY
+ 1. Mira Holt (row 2): you owe an answer: they wrote 7 days ago, you have not since. Message 1
+ 2. Ana Reis (row 4): your own date to come back was 2026-12-29. Message 2
+ 3. Studio Nord (row 5): new and never written to. Message 3
+```
+
+Shortened, with invented people. Whoever said stop is left out, also when it stands only in a note. The numbers of days are rules of
+thumb and you can change them. Run it inside `skills/demand-generation-manager-agent/`. When your list grows, the second script
+measures whole series:
 
 <h3>Sorted by the day you sent</h3>
 
@@ -52,7 +67,10 @@ Each run removes suppressed and internal addresses first, then rebuilds every fo
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-- Checks consent and the suppression list before any list is built. Suppressed people never come back.
+- Ships `scripts/today.py`: one messy table in, today's list out. It reads your column names, stops on dates that can be read two
+  ways, joins a person who stands there twice and says when nobody checked the opt-outs. It never sends.
+- Has eight messages ready to fill, what to do with the answer and the mail rules of the United States and Germany with sources.
+- For longer lists, checks consent and the suppression list before any list is built. Suppressed people never come back.
 - Places every person in one head (cold, in the funnel, existing) by their state on the day each message went out.
 - Writes a programme matrix: entry rules, cadence, channel order and exit rules per head and stage.
 - Rebuilds the next lists on every run: stalled interest, stuck late stages, never messaged, read but silent,
@@ -111,8 +129,8 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 ## First run
 
 On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/demand-generation-manager-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It finds your people, events, sends and suppression exports, then asks where the parameters file lives. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+`.crew/demand-generation-manager-agent.md` if they exist and asks at most 3 short questions with suggested
+defaults, after the first list. They are where the table is, where opt-outs are kept and which numbers of days fit you. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
 variable names.
 
 ## How it works
@@ -120,17 +138,16 @@ variable names.
 1. The skill is one folder: `skills/demand-generation-manager-agent/SKILL.md`.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and two small Python scripts (standard library, no network): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- The suppression list is never bypassed. Opt-outs, stop words and hard bounces join it at once. No list, no report and
-  no override puts a suppressed person back on a send list.
+- Whoever said stop gets nothing, in any list, not even "just once". An opt-out goes into the table in the same minute.
+- The script says when it found no opt-out column. Repeat that line to the founder. Never swallow it.
+- Never buy lists and never scrape personal data. These are people who came to you or already do business with you.
+- Nothing is sent by this agent.
 
 </details>
 
@@ -141,6 +158,7 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
+- Deciding who to write to today, from one spreadsheet of leads.
 - Deciding who to message next, and with which programme.
 - Splitting leads into cold, in the funnel and existing customers.
 - Finding which templates earned replies and purchases.
@@ -149,6 +167,10 @@ The skill loads when a request looks like one of these:
 - Writing a weekly lead programme readout.
 
 ## Example prompts
+
+```text
+Here is my lead list. Who do I write to today, in what order and with what words?
+```
 
 ```text
 Here are our people, journey events, sends and replies as CSV files in data/. Check consent and suppression first,
@@ -277,7 +299,8 @@ Installer commands change between versions. If one fails, check it against your 
 
 ```text
 skills/demand-generation-manager-agent/SKILL.md   the workflow (Agent Skills format)
-skills/demand-generation-manager-agent/references/   parameters, programme matrix, next lists, readout, worked example
+skills/demand-generation-manager-agent/scripts/today.py   one table in, who to write to today out
+skills/demand-generation-manager-agent/references/   messages, five-file mode, parameters, programme matrix, next lists, readout, worked example
 skills/demand-generation-manager-agent/scripts/programme.py   segment, next lists and credit (never sends)
 tests/                            plain-assert tests (python3 tests/run_all.py)
 AGENTS.md                         the same workflow for other agents

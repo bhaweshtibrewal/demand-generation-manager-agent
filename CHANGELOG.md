@@ -2,6 +2,16 @@
 
 All notable changes to Demand Generation Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/today.py` reads one table of leads with your own column names and names at most ten people to write to today, each with
+  the reason. People you owe an answer come first. Dates that can be read two ways stop the run. Whoever said stop is left out, also when
+  it stands only in a note. Tests included.
+- New: `references/today-messages.md` with eight messages to fill, what to do with the answer and mail rules read on 31 December 2026.
+- Changed: a founder with one spreadsheet is the default. The five exports and their steps moved to `references/programme-mode.md`.
+  `scripts/programme.py` works as before.
+- `SKILL.md` is less than half as long and gives a first list before it asks anything.
+
 ## v0.4.1
 
 - Fixed: people who opted out were put on the message lists when the suppression list was saved by Excel (UTF-8 with a mark or UTF-16), had a column called `email` or had no header line. A list that is empty or cannot be read in full stops the run now. If nobody has opted out yet, put one line in it: `@nobody.invalid`.

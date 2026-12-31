@@ -154,3 +154,10 @@ def test_another_column_with_dates_ahead_is_named():
     assert "Created" not in out and "let go" not in out and "row 2: has a date ahead in Call on" in out, out
     rc, out, _ = run(text, "--map", "next date=Call on")
     assert "1. Ada" in out and "I do not use it" not in out, out
+
+
+def test_an_email_with_a_name_around_it_is_found_on_the_stop_list():
+    text = "Name,Email,Last contact\nAnn,Ann <Ann~x.example>,2026-12-01\nBob,bob~z.example,2026-12-01\n"
+    for entry in (b"ann~x.example\n", b"~x.example\n"):
+        out = run(text, stop=entry)[1]
+        assert "1  said stop" in out and "Bob" in out and "Ann" not in out.split("said stop")[0], out

@@ -2,6 +2,14 @@
 
 All notable changes to Demand Generation Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+Found by an independent review. If your people file holds cells in the form `Name <address>`, make your lists again and check whom you wrote to.
+
+- Fixed: `programme.py lists` compared such a cell as a whole with the suppression list, so somebody who had opted out landed on a contact list. The same happened with your own staff. Every email in the cell is looked up now, in `today.py` with `--stop-list` too.
+- Fixed: a filled email cell without an email in it stops `lists` with the line number. **Correct the cell or leave it blank.**
+- Fixed: `lists` wrote over the lists of the last run and any notes in them. **It stops now when `--out` already holds lists. Give each run a new folder.**
+
 ## v0.5.1
 
 - Fixed: `today.py` ignored a column "Next step" with dates and said nothing. Somebody who was due today could end as "let go". Such a column is used now as the date to come back when most of it is dates.

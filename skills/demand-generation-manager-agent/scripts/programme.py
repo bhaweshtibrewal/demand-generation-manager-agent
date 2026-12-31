@@ -99,6 +99,9 @@ def read_csv(path, kind):
         row = {names[k]: (v or "").strip() for k, v in r.items()}
         if not row["person_id"]:
             raise ParamError("%s, line %d: person_id is blank" % (path, reader.line_num))
+        if kind == "people" and row["email"] and not EMAIL.search(norm(row["email"])):
+            raise ParamError("%s, line %d: %r is not an email, so nobody can look it up in the suppression list. Correct it or leave it blank" % (
+                path, reader.line_num, row["email"]))
         if kind != "people":
             try:
                 when(row["date"])
@@ -245,9 +248,14 @@ def head_at(person_events, moment, params):
     return "cold", "", "cold"
 
 
+def addresses(cell):
+    """Every email in a cell of the people file: Name <address> and two emails in one cell are read too."""
+    return EMAIL.findall(norm(cell))
+
+
 def is_internal(email, params):
-    dom = email.rsplit("@", 1)[-1].lower() if "@" in email else ""
-    return dom in {d.lower().lstrip("@") for d in params.get("internal_domains", [])}
+    inside = {d.lower().lstrip("@") for d in params.get("internal_domains", [])}
+    return any(e.rsplit("@", 1)[-1] in inside for e in addresses(email))
 
 
 def suppressed_set(rows):
@@ -260,9 +268,8 @@ def suppressed_set(rows):
 
 
 def is_suppressed(person, supp):
-    email = norm(person.get("email", ""))
-    dom = "@" + email.rsplit("@", 1)[-1] if "@" in email else None
-    return norm(person["person_id"]) in supp or email in supp or (dom in supp if dom else False)
+    return norm(person["person_id"]) in supp or any(
+        e in supp or "@" + e.rsplit("@", 1)[-1] in supp for e in addresses(person.get("email", "")))
 
 
 def segment(events, sends, params):
@@ -290,7 +297,7 @@ def build_lists(people, events, sends, replies, supp_rows, params, today):
         size = len(supp)
         for p in people:
             if is_suppressed(p, supp):
-                supp.update(x for x in (norm(p["person_id"]), norm(p.get("email", ""))) if x)
+                supp.update([norm(p["person_id"])] + addresses(p.get("email", "")))
     lists = {k: [] for k in ["interested_no_action", "stuck_late_stage", "open_never_messaged", "read_no_reply",
                              "all_failed", "bought_no_message", "future_need_nudge", "never_reached",
                              "not_interested_hold", "needs_basis"]}
@@ -531,6 +538,10 @@ def main(argv=None):
                 for p in (a.people, a.events, a.sends, a.replies, a.suppression, a.params):
                     if p and (out / name).resolve() == pathlib.Path(p).resolve():
                         raise ParamError("--out would overwrite the input file %s: choose another folder" % p)
+            old = [n for n in [n + ".csv" for n in lists] + ["counts.txt"] if (out / n).exists() or (out / n).is_symlink()]
+            if old:
+                raise ParamError("%s already holds lists (%s) and maybe notes somebody wrote into them. Give a new folder, for example --out %s-%s" % (
+                    a.out, ", ".join(old[:3]), str(out), today))
             out.mkdir(parents=True, exist_ok=True)
             lines = ["removed suppressed: %d" % counts["suppressed"], "removed internal or test: %d" % counts["internal"]]
             for name, rows in lists.items():

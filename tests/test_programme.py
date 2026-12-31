@@ -285,3 +285,30 @@ def test_a_late_stage_that_is_no_stage_stops():
         assert "quote" in str(exc)
     else:
         raise AssertionError("expected ParamError")
+
+
+# From an independent review on 31 December 2026: Name <address> in the people file was not found on the suppression list.
+def test_an_email_with_a_name_around_it_is_still_suppressed():
+    ann, bob = "ann" + "@x.example", "bob" + "@x.example"
+    events = sheet(ev("1", "quoted", "2027-01-01"), ev("2", "quoted", "2027-01-01"), ev("3", "quoted", "2027-01-01"))
+    for cell in ("Ann <%s>" % ann, "Ann <%s>" % ann.upper(), "%s; ann%sy.example" % (ann, chr(64)), "mailto:" + ann):
+        people = sheet(person("1", email=cell), person("2", email=bob), person("3", email="cy" + "@z.example"))
+        code, stuck, said = lists_cli("value\n%s\n%s\n" % (ann, bob), pe=people, e=events, s=sheet(send("3", "2027-01-02")), r=sheet(rep("3", "2027-01-03", "other")))
+        assert code == 0 and stuck == ["3"] and "removed suppressed: 2" in said, (cell, stuck, said)
+    assert pg.is_internal("Eva <eva" + "@corp.example>", {"internal_domains": ["corp.example"]})
+
+
+def test_a_filled_email_cell_without_an_email_stops_the_run():
+    code, stuck, said = lists_cli("value\n" + chr(64) + "nobody.invalid\n", pe=sheet(person("a", email="ann at x.example"), person("z")))
+    assert code == 2 and stuck is None and "is not an email" in said
+
+
+def test_lists_of_an_earlier_run_are_never_overwritten():
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    (tmp / "stuck_late_stage.csv").write_text("my notes", encoding="utf-8")
+    files = dict(pe=sheet(person("a")), x="@nobody.invalid\n", p=json.dumps(PARAMS))
+    argv = ["lists", "--people", "=pe", "--suppression", "=x", "--params", "=p", "--today", "2027-03-31", "--out"]
+    code, _, err, _ = cli(argv + [str(tmp)], **files)
+    assert code == 2 and "Give a new folder" in err and (tmp / "stuck_late_stage.csv").read_text() == "my notes"
+    assert sorted(p.name for p in tmp.iterdir()) == ["stuck_late_stage.csv"]
+    assert cli(argv + [str(tmp / "new")], **files)[0] == 0 and (tmp / "new/counts.txt").is_file()

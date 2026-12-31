@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/demand-generation-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Demand Generation Manager Agent

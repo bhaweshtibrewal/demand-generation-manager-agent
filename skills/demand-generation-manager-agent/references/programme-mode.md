@@ -34,7 +34,8 @@ today's messages use `scripts/today.py`. This mode needs exports with a date on 
    channels, exit rules and owner. See `programme-matrix.md`. Default exits: any reply stops the cadence and
    a person takes over. "Not interested" or "stop" ends it at once. Anyone mid-cadence keeps going from
    their current step. New people join on stage entry.
-4. **Rebuild the next lists.** Run `scripts/programme.py lists` on every refresh. Never keep these lists by hand. The
+4. **Rebuild the next lists.** Run `scripts/programme.py lists` on every refresh, each time with a
+   new `--out` folder: it never writes over the lists of an earlier run. Never keep these lists by hand. The
    lists are defined in `next-lists.md`: stalled interest, late-stage stalls, open journeys
    with no message, silent readers, all-failed contacts, quiet new customers, the single future-need
    nudge, unreachable contacts and the not-interested hold. The run stops when the suppression list is empty or cannot be

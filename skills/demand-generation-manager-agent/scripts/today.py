@@ -53,6 +53,7 @@ STAGES = {
 NO_DATE = {"", "-", "--", "n a", "na", "never", "none", "no", "not yet", "nie", "nunca", "jamais", "mai", "nooit", "0"}
 YES = {"yes", "y", "x", "true", "1", "ja", "si", "sim", "oui", "stop", "unsubscribed", "opted out", "v", "ok"}
 NOT = {"", "no", "n", "false", "0", "nein", "nao", "non", "nee", "none", "-"}
+EMAIL = re.compile(r"[^@\s<>,;:\"'()\[\]]+@[\w-]+(?:\.[\w-]+)+")
 STOP_WORDS = ["unsubscrib", "do not contact", "don t contact", "do not email", "don t email", "opted out", "opt out",
               "stop emailing", "stop writing", "stop messaging", "said stop", "asked to stop", "no more email",
               "no more mail", "remove me", "leave me alone", "abgemeldet", "nicht kontaktieren", "nicht mehr anschreiben",
@@ -240,7 +241,7 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
         if len(r) > len(header) and any(r[len(header):]):
             res["hand"].append((i, "more cells than the header: a comma without quotes?"))
             continue
-        p = {"row": i, "rows": [i], "name": cell(r, "name") or cell(r, "email"), "email": cell(r, "email").lower(), "blocked": "", "value": None}
+        p = {"row": i, "rows": [i], "name": cell(r, "name") or cell(r, "email"), "email": (EMAIL.findall(cell(r, "email").lower()) or [cell(r, "email").lower()])[0], "blocked": "", "value": None}
         if not p["name"]:
             res["hand"].append((i, "no name"))
             continue
@@ -266,7 +267,8 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
         text = " %s " % " ".join(fold(cell(r, k)) for k in ("note", "stage"))
         if any(" " + fold(w) in text for w in STOP_WORDS + list(stop_words)) or fold(word) == "stop":
             p["blocked"] = "said stop"
-        if stop is not None and (p["email"] in stop or "@" + p["email"].rpartition("@")[2] in stop
+        mails = EMAIL.findall(cell(r, "email").lower())  # Name <address> and two emails in one cell are read too
+        if stop is not None and (any(e in stop or "@" + e.rpartition("@")[2] in stop for e in mails)
                                  or fold(p["name"]) in map(fold, stop)):
             p["blocked"] = "said stop"
         if cell(r, "value"):
@@ -315,7 +317,7 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
             res["away"][why or kind] = res["away"].get(why or kind, 0) + 1
     for j in sorted(unused):
         res["notes"].append('column "%s" holds dates from today on and I do not use it. Tell me: --map "next date=%s"' % (header[j], header[j]))
-    blind = sum(1 for p in people.values() if stop is not None and not p["email"])
+    blind = sum(1 for p in people.values() if stop is not None and not EMAIL.search(p["email"]))
     if blind:
         res["notes"].append("%d people have no email in the table: the stop list could only be checked by name" % blind)
     res["due"].sort()

@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Demand Generation Manager Agent: Runs lead programmes for cold, in-funnel and existing-customer audiences. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Demand Generation Manager Agent: Forty leads in a sheet. See who to write to today and why. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Demand Generation Manager Agent: AI agent skill
 
-<h3>Stop sending a cold welcome to someone who bought yesterday.</h3>
+<h3>Forty leads in a sheet. See who to write to today and why.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of programme.py: each send is labelled by the person's state on that day, and person p2 was already a customer when the cold welcome went out." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of today.py: seven people to write to today, each with the reason and a message number, then who was left out." width="100%"></picture></p>
 
 </div>
 
@@ -47,7 +47,7 @@ Each run removes suppressed and internal addresses first, then rebuilds every fo
 
 <br clear="all">
 
-**What it won't do:** writing the message copy (use the [Lifecycle Messaging Manager Agent](https://github.com/bhaweshtibrewal/lifecycle-messaging-manager-agent)) or running the cold email machine (use the [Outbound Automation Engineer Agent](https://github.com/bhaweshtibrewal/outbound-automation-engineer-agent)).
+**What it won't do:** writing a message series (use the [Lifecycle Messaging Manager Agent](https://github.com/bhaweshtibrewal/lifecycle-messaging-manager-agent)) or running the cold email machine (use the [Outbound Automation Engineer Agent](https://github.com/bhaweshtibrewal/outbound-automation-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -93,7 +93,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/demand-generation-manager-agent
 cd demand-generation-manager-agent/examples
-python3 ../skills/demand-generation-manager-agent/scripts/programme.py segment --events events.csv --sends sends.csv --params params.json
+python3 ../skills/demand-generation-manager-agent/scripts/today.py leads.csv --today 2026-12-31 | tail -n +4 | head -14
 python3 ../skills/demand-generation-manager-agent/scripts/programme.py credit --events events.csv --sends sends.csv --params params.json
 ```
 

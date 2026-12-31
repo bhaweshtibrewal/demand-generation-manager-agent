@@ -2,6 +2,12 @@
 
 All notable changes to Demand Generation Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.3
+
+- The page has a new title: "Demand Generation Manager: turn a list of leads into a plan for today". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.2
 
 Found by an independent review. If your people file holds cells in the form `Name <address>`, make your lists again and check whom you wrote to.

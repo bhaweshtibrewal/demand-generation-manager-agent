@@ -23,21 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-**Forty leads in a sheet. Who do you write to today?** One table is enough, with your own column names. You get at most ten names, each
-with the reason and a message to fill:
-
-```text
-$ python3 scripts/today.py scripts/sample-leads.csv --today 2026-12-31
-WRITE TO THESE 7 TODAY
- 1. Mira Holt (row 2): you owe an answer: they wrote 7 days ago, you have not since. Message 1
- 2. Ana Reis (row 4): your own date to come back was 2026-12-29. Message 2
- 3. Studio Nord (row 5): new and never written to. Message 3
-```
-
-Shortened, with invented people. Whoever said stop is left out, also when it stands only in a note. The numbers of days are rules of
-thumb and you can change them. Run it inside `skills/demand-generation-manager-agent/`. When your list grows, the second script
-measures whole series:
-
 <h3>Sorted by the day you sent</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Sorted by the day you sent: quoted from the worked example" width="470">
@@ -66,6 +51,21 @@ Each run removes suppressed and internal addresses first, then rebuilds every fo
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+**Forty leads in a sheet. Who do you write to today?** One table is enough, with your own column names. You get at most ten names, each
+with the reason and a message to fill:
+
+```text
+$ python3 scripts/today.py scripts/sample-leads.csv --today 2026-12-31
+WRITE TO THESE 7 TODAY
+ 1. Mira Holt (row 2): you owe an answer: they wrote 7 days ago, you have not since. Message 1
+ 2. Ana Reis (row 4): your own date to come back was 2026-12-29. Message 2
+ 3. Studio Nord (row 5): new and never written to. Message 3
+```
+
+Shortened, with invented people. Whoever said stop is left out, also when it stands only in a note. The numbers of days are rules of
+thumb and you can change them. Run it inside `skills/demand-generation-manager-agent/`. When your list grows, the second script
+measures whole series.
 
 - Ships `scripts/today.py`: one messy table in, today's list out. It reads your column names, stops on dates that can be read two
   ways, joins a person who stands there twice and says when nobody checked the opt-outs. It never sends.

@@ -22,7 +22,7 @@ dates are all the list needs. "Stop" or "no thanks" goes into the table in the s
 | They answer | Do |
 |---|---|
 | "Too expensive" | Ask against what. Offer less for less, not the same for less |
-| "Not now" | Ask for the month, write it in `Come back on`, leave them alone until then |
+| "Not now" | Ask for the month, write it in `Come back on` (a dated `Next step` column works too), leave them alone until then |
 | "I have to ask somebody" | Offer three lines they can forward. Ask when they will talk |
 | "We took another one" | Ask what decided it. Stage `lost`. Keep the sentence |
 

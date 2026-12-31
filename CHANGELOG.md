@@ -2,6 +2,11 @@
 
 All notable changes to Demand Generation Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `today.py` ignored a column "Next step" with dates and said nothing. Somebody who was due today could end as "let go". Such a column is used now as the date to come back when most of it is dates.
+- Fixed: another column with dates from today on is named with the `--map` line to use it, and nobody with such a date is let go. The stages "lead", "contact" and "prospect" are known.
+
 ## v0.5.0
 
 - New: `scripts/today.py` reads one table of leads with your own column names and names at most ten people to write to today, each with

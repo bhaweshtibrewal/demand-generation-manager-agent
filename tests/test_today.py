@@ -128,3 +128,29 @@ if __name__ == "__main__":
     for name in sorted(n for n in dir() if n.startswith("test_")):
         globals()[name]()
     print("ok")
+
+
+# A blind reader of 2026-12-31: a column "Next step" with today's date was not used and nothing said so. The person was "let go".
+def test_a_dated_next_step_column_is_used():
+    for name in ("Next step", "Next action", "Follow-up date?"):
+        head = "Name,Last contact,Stage,%s\n" % name
+        rc, out, _ = run(head + "Ada,2026-09-01,lead,2026-12-31\nBo,2026-09-01,lead,2027-02-01\nCy,2026-12-01,contact,\n")
+        assert rc == 0 and "1. Ada (row 2): your own date to come back was 2026-12-31" in out, out
+        assert "1  you agreed a later date" in out and "let go" not in out and "is not a word I know" not in out, out
+        assert "next date = %s" % name in out, out
+
+
+def test_a_next_step_in_words_stays_out_and_a_word_between_dates_is_named():
+    rc, out, _ = run("Name,Last contact,Next step\nAda,2026-12-01,send the quote\nBo,2026-12-01,call\n")
+    assert rc == 0 and "next date" not in out.split("WRITE")[0] and "THESE 2" in out, out
+    rc, out, _ = run("Name,Last contact,Next step\nAda,2026-12-01,2026-12-31\nBo,2026-12-01,2026-12-30\nCy,2026-12-01,call\n")
+    assert rc == 0 and '"call" in Next step is not a date' in out, out
+
+
+def test_another_column_with_dates_ahead_is_named():
+    text = "Name,Last contact,Call on,Created\nAda,2026-09-01,2026-12-31,2026-01-01\nBo,2026-12-01,2027-01-05,2026-01-02\n"
+    rc, out, _ = run(text)
+    assert rc == 0 and 'column "Call on" holds dates from today on and I do not use it. Tell me: --map "next date=Call on"' in out, out
+    assert "Created" not in out and "let go" not in out and "row 2: has a date ahead in Call on" in out, out
+    rc, out, _ = run(text, "--map", "next date=Call on")
+    assert "1. Ada" in out and "I do not use it" not in out, out

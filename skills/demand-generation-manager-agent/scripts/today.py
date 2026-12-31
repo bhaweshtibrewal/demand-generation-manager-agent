@@ -5,6 +5,7 @@
 
 It needs a name (or email) column and the date you last wrote. A date of their last answer, a stage, a "come back on"
 date, an opt-out column and a value make the list better. Your own column names are fine: it says how it read them.
+A column such as "Next step" counts as the "come back on" date when most of it is dates. Another column with dates from today on is named.
   --map "last contact=Zuletzt"     when it cannot find a column. Keys: name, email, last contact, last reply, stage,
                                    next date, opt out, value, note
   --stage "Angebot raus=price"     when it does not know a stage word. Kinds: new, talking, trial, price, won, lost
@@ -42,7 +43,7 @@ COLUMNS = {
 }
 STAGES = {
     "new": "new|new lead|inbound|to contact|not contacted|neu|nuevo|novo|nouveau|nuovo|nieuw",
-    "wrote": "contacted|open|active|follow up|kontaktiert|contactado|contacte|contattato|gecontacteerd",   # says nothing: the dates decide
+    "wrote": "contacted|open|active|follow up|lead|contact|prospect|kontaktiert|contactado|contacte|contattato|gecontacteerd",   # says nothing: the dates decide
     "talking": "talking|in contact|in touch|warm|interested|qualified|discovery|call done|call booked|meeting|in gesprach|interessiert|interesado|interessado|interesse|en discussion",
     "trial": "trial|in trial|trialing|trial started|demo|demo done|demoed|pilot|testing|test|testphase|prueba|essai|prova|proefperiode",
     "price": "price|price sent|proposal|proposal sent|quote|quote sent|quoted|offer|offer sent|negotiation|contract sent|invoice sent|angebot|angebot gesendet|angebot raus|presupuesto|propuesta|proposta|devis|devis envoye|preventivo|offerte",
@@ -152,6 +153,22 @@ def parts(text):
     raise ValueError(t)
 
 
+def dated_columns(header, col, lines):
+    """Columns nobody asked for in which most filled cells are dates."""
+    out = []
+    for j, name in enumerate(header):
+        filled = [r[j] for _, r in lines if j < len(r) and fold(r[j]) not in NO_DATE]
+        good = 0
+        for text in filled:
+            try:
+                good += bool(parts(text)) and not text.isdigit()    # 45000 is more likely an amount than a day
+            except ValueError:
+                pass
+        if name and j not in col.values() and 2 * good > len(filled):
+            out.append(j)
+    return out
+
+
 def date_order(cells, forced):
     """dmy or mdy, decided once for the whole table. Stops when the table cannot tell."""
     firsts = seconds = open_ = False
@@ -211,9 +228,14 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
     if "name" not in col and "email" not in col:
         raise Stop('no column for a name. Found: %s. Say which: --map "name=Your Column"' % ", ".join(h for h in header if h))
     cell = lambda r, key: r[col[key]] if key in col and col[key] < len(r) else ""
+    others = dated_columns(header, col, lines)
+    step = next((j for j in others if re.match("next (step|action|task|call|mail|email|move|todo)", fold(header[j]))), None)
+    if "next date" not in col and step is not None:
+        col["next date"] = step
+        others.remove(step)
     dates = [k for k in ("last contact", "last reply", "next date") if k in col]
     order = date_order([cell(r, k) for _, r in lines for k in dates], order)
-    people, unknown, seen_dates = {}, {}, 0
+    people, unknown, seen_dates, unused = {}, {}, 0, set()
     for i, r in lines:
         if len(r) > len(header) and any(r[len(header):]):
             res["hand"].append((i, "more cells than the header: a comma without quotes?"))
@@ -252,7 +274,15 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
                 p["value"] = number(cell(r, "value"))
             except ValueError:
                 res["notes"].append('row %d: "%s" is not a value I can read, so it does not count in the order' % (i, cell(r, "value")[:20]))
-        p["bad"] = bad
+        p["bad"], p["ahead"] = bad, ""
+        for j in others:
+            try:
+                ahead = j < len(r) and day(r[j], order)
+            except ValueError:
+                continue
+            if ahead and ahead >= today:
+                p["ahead"] = header[j]
+                unused.add(j)
         old = people.get(p["email"] or fold(p["name"]))
         if old:
             res["notes"].append("rows %s are the same person. Counted once, with the newest dates" % " and ".join(map(str, old["rows"] + [i])))
@@ -260,7 +290,7 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
             old["kind"] = "won" if "won" in (p["kind"], old["kind"]) else newer["kind"] or old["kind"] or p["kind"]
             for k in dates:
                 old[k] = max((q[k] for q in (p, old) if q[k]), default=None)
-            old["blocked"], old["bad"] = old["blocked"] or p["blocked"], old["bad"] + bad
+            old["blocked"], old["bad"], old["ahead"] = old["blocked"] or p["blocked"], old["bad"] + bad, old["ahead"] or p["ahead"]
             old["value"] = max((v for v in (old["value"], p["value"]) if v is not None), default=None)
             old["rows"].append(i)
         else:
@@ -275,11 +305,16 @@ def plan(header, col, lines, today, rules, own=None, order=None, stop=None, stop
             res["hand"].append((p["row"], "; ".join(p["bad"])))
             continue
         kind, days = (None, 0) if why else decide(p, today, rules)
+        if p["ahead"] and (kind or "").endswith("let go"):
+            res["hand"].append((p["row"], "has a date ahead in %s, so I do not let them go" % p["ahead"]))
+            continue
         if kind in WHY:
             say = WHY[kind][1].format(r=p.get("last reply") and (today - p["last reply"]).days, n=p.get("next date"), c=days)
             res["due"].append((WHY[kind][0], -(p["value"] or 0), -days, p["row"], p["name"], say.replace(" 1 days", " 1 day"), WHY[kind][2]))
         else:
             res["away"][why or kind] = res["away"].get(why or kind, 0) + 1
+    for j in sorted(unused):
+        res["notes"].append('column "%s" holds dates from today on and I do not use it. Tell me: --map "next date=%s"' % (header[j], header[j]))
     blind = sum(1 for p in people.values() if stop is not None and not p["email"])
     if blind:
         res["notes"].append("%d people have no email in the table: the stop list could only be checked by name" % blind)
